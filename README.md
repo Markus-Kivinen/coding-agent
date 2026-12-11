@@ -7,6 +7,8 @@ that use [uv](https://docs.astral.sh/uv/):
   [API reference](./agent/API.md) and the [architecture notes](./agent/ARCHITECTURE.md) describe it.
 - [`tui/`](./tui/) is a Textual client that talks to the agent over HTTP.
 
+![alt text](tui.png)
+
 ## Quick start
 
 You need [Docker](https://docs.docker.com/get-started/get-docker/) and [uv](https://docs.astral.sh/uv/). On
