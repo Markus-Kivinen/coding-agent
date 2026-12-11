@@ -1,0 +1,164 @@
+# llama.cpp server for Qwen4-35B-A3B (with MTP) on an 8 GB GPU and about 17 GB of RAM.
+# The model does not fit in VRAM. --fit keeps attention on the GPU and moves the routed
+# experts to system RAM. The server reads the n-gram table from the disk on demand. The notes
+# next to each setting give the reason for its value.
+services:
+  llama:
+    # MTP behavior changes between llama.cpp builds. Pin a tag that you have tested.
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda
+    # Not started by default. Start it with `docker compose --profile local up`.
+    profiles: [local]
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    ulimits:
+      # --load-mode mlock needs this. The Docker default limit is much too small.
+      memlock: { soft: -1, hard: -1 }
+    command:
+      # The model files are in the llama-models volume. llama.cpp finds the second file of the
+      # model from the name of the first file. llama/README.md tells how to use another model.
+      - --model
+      - ${LLAMA_MODEL_PATH:-/proj/volume/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf}
+      - --alias
+      - ${LLAMA_MODEL_NAME:-Qwen4-35B-A3B}
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+
+      # Context size. The agent gets the same LLAMA_CONTEXT_LENGTH and sizes its conversation
+      # from it. Only every 4th layer of this model has attention KV with 2 KV heads, so the
+      # q8_0 cache needs about 1.4 GB at 131072 tokens. --fit takes this VRAM from the experts
+      # and moves them to RAM. A smaller context makes the agent compact its history often,
+      # and it then reads the same files again and again. A larger context can use up the RAM
+      # of the Docker VM when Playwright runs next to llama.cpp.
+      - --ctx-size
+      - ${LLAMA_CONTEXT_LENGTH:-131072}
+
+      # Expert placement. Start with --fit. If decoding is slow, replace the fit lines with
+      # `--fit off -ngl 99 --n-cpu-moe 32` and lower 32 in steps of 2.
+      - --fit
+      - "on"
+      - --fit-target
+      - "512"            # MiB of VRAM to keep free. A smaller reserve can cause CUDA
+                         # out-of-memory errors.
+
+      # Thinking is off. Each reasoning pass takes minutes on this hardware, and the agent
+      # does not keep the reasoning. The sampling values are Qwen's preset for coding without
+      # thinking.
+      - --reasoning
+      - "off"
+      - --temp
+      - "0.7"
+      - --top-p
+      - "0.8"
+      - --min-p
+      - "0"
+      - --top-k
+      - "20"
+      - --repeat-penalty
+      - "1"
+      - --presence-penalty
+      - "0"              # A higher value suits general chat but makes code and JSON tool
+                         # calls worse.
+
+      # MTP speculative decoding. 2 draft tokens usually work best when the experts are in
+      # RAM. MTP needs --parallel 1.
+      - --spec-type
+      - draft-mtp
+      - --spec-draft-n-max
+      - "2"
+
+      - --ctx-checkpoints
+      - "8"              # Each checkpoint is a snapshot of the model state. With a 128K
+                         # context, many checkpoints can fill the RAM of the Docker VM.
+      - --cache-ram
+      - "1024"           # MiB of host RAM for the prompt cache. It is small to leave RAM for
+                         # the experts. One slot whose prompt only grows rarely needs more.
+      - --flash-attn
+      - "on"
+      - --batch-size
+      - "2048"
+      - --ubatch-size
+      - "1024"           # Larger buffers take VRAM from the experts.
+      - --cache-type-k
+      - q8_0
+      - --cache-type-v
+      - q8_0
+      - --threads
+      - "6"              # Set this to the number of physical CPU cores.
+      - --parallel
+      - "1"
+      - --sleep-idle-seconds
+      - "-1"
+      # With mmap, the default --lazy-mode auto reads tensors larger than 4 GiB from the disk
+      # on demand. This keeps the 11.5 GB n-gram table of Qwen4 out of RAM. A model without
+      # such a table can use mlock, which keeps the experts from being paged out.
+      - --load-mode
+      - ${LLAMA_LOAD_MODE:-mmap}
+      - --jinja
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 5m
+    # Only this computer can connect. The agent container uses the Docker network, not this port.
+    ports:
+      - "${LLAMA_BIND_ADDRESS:-127.0.0.1}:8080:8080"
+    volumes:
+      - ./llama:/proj/llms:ro
+      # The n-gram table needs fast random reads. A Docker volume gives them on every system.
+      # Docker Desktop reads a folder on a Windows drive about 10 times slower.
+      - llama-models:/proj/volume:ro
+
+  agent:
+    build:
+      context: ./agent
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    # tini runs as PID 1 and reaps exited processes. Without it they stay as zombies.
+    init: true
+    # Lets the agent reach a llama.cpp server that runs on the host, outside Docker. Docker
+    # Desktop has this name already, and Linux needs this line.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    env_file:
+      - ./agent/.env
+    environment:
+      AGENT_HOST: 0.0.0.0
+      AGENT_PORT: 8000
+      AGENT_WORKSPACE: /workspace
+      MODEL_CATALOG_PATH: /app/models.example.json
+      LOCAL_MODEL_BASE_URL: ${LOCAL_MODEL_BASE_URL:-http://llama:8080/v1}
+      LLAMA_MODEL_NAME: ${LLAMA_MODEL_NAME:-Qwen4-35B-A3B}
+      LLAMA_CONTEXT_LENGTH: ${LLAMA_CONTEXT_LENGTH:-131072}
+    depends_on:
+      llama:
+        condition: service_healthy
+        required: false
+    # Only this computer can connect. To accept connections from the LAN, set
+    # AGENT_BIND_ADDRESS=0.0.0.0 in the root .env.
+    ports:
+      - "${AGENT_BIND_ADDRESS:-127.0.0.1}:${AGENT_PUBLISHED_PORT:-8000}:8000"
+    volumes:
+      - ./workspace:/workspace
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  llama-models:
+    name: llama-models

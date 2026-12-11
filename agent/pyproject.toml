@@ -1,0 +1,75 @@
+[project]
+name = "agent"
+version = "0.1.0"
+description = "Coding agent with an HTTP API."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.165,<1",
+    "httpx>=0.28.1,<1",
+    "pydantic>=2.14.4,<3",
+    "uvicorn[standard]>=0.54,<1",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "agent"
+module-root = "src"
+
+[project.scripts]
+agent-server = "agent.api:main"
+
+[dependency-groups]
+dev = [
+    "basedpyright>=1.40.2,<2",
+    "pytest>=9.2,<10",
+    "pytest-asyncio>=1.5,<2",
+    "ruff>=0.17.6,<1",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.format]
+line-ending = "lf"
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "F",
+    "I",
+    "UP",
+    "B",
+    "ASYNC",
+    "C4",
+    "DTZ",
+    "G",
+    "PIE",
+    "PT",
+    "RET",
+    "RSE",
+    "SIM",
+    "TC",
+    "TID",
+    "RUF",
+]
+ignore = [
+    "E501",     # Keep long but readable URLs, messages, and signatures on one line.
+    "ASYNC221", # Blocking process calls are intentional in synchronous test setup.
+    "TC006",    # Quoting cast types adds noise without improving this project's typing.
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.basedpyright]
+pythonVersion = "3.13"
+typeCheckingMode = "strict"
+include = ["src", "tests"]
+reportUnknownMemberType = false

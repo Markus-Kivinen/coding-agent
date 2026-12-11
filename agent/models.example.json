@@ -1,0 +1,120 @@
+{
+  "assignments": {
+    "local": "qwen-local",
+    "basic": "claude-sonnet",
+    "medium": "claude-opus",
+    "advanced": "claude-fable"
+  },
+  "models": [
+    {
+      "id": "qwen-local",
+      "name": "Qwen local",
+      "api_type": "openai-compatible",
+      "base_url": "${LOCAL_MODEL_BASE_URL}",
+      "api_key": "",
+      "model": "${LLAMA_MODEL_NAME}",
+      "max_tokens": 32768,
+      "context_tokens": "${LLAMA_CONTEXT_LENGTH}"
+    },
+    {
+      "id": "openai-gpt-6.2-astra",
+      "name": "OpenAI GPT-6.2 Astra",
+      "api_type": "openai-responses",
+      "base_url": "https://api.openai.com/v1",
+      "api_key": "${OPENAI_API_KEY}",
+      "model": "gpt-6.2-astra",
+      "max_tokens": 32768,
+      "context_tokens": 200000
+    },
+    {
+      "id": "openai-gpt-6.2-sol",
+      "name": "OpenAI GPT-6.2 Sol",
+      "api_type": "openai-responses",
+      "base_url": "https://api.openai.com/v1",
+      "api_key": "${OPENAI_API_KEY}",
+      "model": "gpt-6.2-sol",
+      "max_tokens": 32768,
+      "context_tokens": 200000
+    },
+    {
+      "id": "openai-gpt-6-luna",
+      "name": "OpenAI GPT-6 Luna",
+      "api_type": "openai-responses",
+      "base_url": "https://api.openai.com/v1",
+      "api_key": "${OPENAI_API_KEY}",
+      "model": "gpt-6-luna",
+      "max_tokens": 32768,
+      "context_tokens": 200000
+    },
+    {
+      "id": "claude-sonnet",
+      "name": "Anthropic Claude Sonnet 5.5",
+      "api_type": "anthropic",
+      "base_url": "https://api.anthropic.com/v1",
+      "api_key": "${ANTHROPIC_API_KEY}",
+      "model": "claude-sonnet-5-5",
+      "max_tokens": 32000,
+      "context_tokens": 200000
+    },
+    {
+      "id": "claude-opus",
+      "name": "Anthropic Claude Opus 5.5",
+      "api_type": "anthropic",
+      "base_url": "https://api.anthropic.com/v1",
+      "api_key": "${ANTHROPIC_API_KEY}",
+      "model": "claude-opus-5-5",
+      "max_tokens": 32000,
+      "context_tokens": 200000
+    },
+    {
+      "id": "claude-haiku",
+      "name": "Anthropic Claude Haiku 5.5",
+      "api_type": "anthropic",
+      "base_url": "https://api.anthropic.com/v1",
+      "api_key": "${ANTHROPIC_API_KEY}",
+      "model": "claude-haiku-5-5",
+      "max_tokens": 32000,
+      "context_tokens": 200000
+    },
+    {
+      "id": "claude-fable",
+      "name": "Anthropic Claude Fable 5.2",
+      "api_type": "anthropic",
+      "base_url": "https://api.anthropic.com/v1",
+      "api_key": "${ANTHROPIC_API_KEY}",
+      "model": "claude-fable-5-2",
+      "max_tokens": 32000,
+      "context_tokens": 200000
+    },
+    {
+      "id": "deepseek-flash",
+      "name": "DeepSeek Flash",
+      "api_type": "openai-compatible",
+      "base_url": "https://api.deepseek.com",
+      "api_key": "${DEEPSEEK_API_KEY}",
+      "model": "deepseek-flash",
+      "max_tokens": 32768,
+      "context_tokens": 200000
+    },
+    {
+      "id": "deepseek-v4-pro",
+      "name": "DeepSeek V4 Pro",
+      "api_type": "openai-compatible",
+      "base_url": "https://api.deepseek.com",
+      "api_key": "${DEEPSEEK_API_KEY}",
+      "model": "deepseek-v4-pro",
+      "max_tokens": 32768,
+      "context_tokens": 200000
+    },
+    {
+      "id": "kimi-k3.1-pro",
+      "name": "Moonshot Kimi K3.1 Pro",
+      "api_type": "openai-compatible",
+      "base_url": "https://api.moonshot.ai/v1",
+      "api_key": "${MOONSHOT_API_KEY}",
+      "model": "kimi-k3.1-pro",
+      "max_tokens": 32768,
+      "context_tokens": 200000
+    }
+  ]
+}

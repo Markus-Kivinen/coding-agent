@@ -1,0 +1,6 @@
+# Runs the llama.cpp server on the CPU, for computers without an NVIDIA GPU.
+# Use it with: docker compose -f compose.yaml -f compose.cpu.yaml --profile local up --build
+services:
+  llama:
+    image: ghcr.io/ggml-org/llama.cpp:server
+    deploy: !reset {}

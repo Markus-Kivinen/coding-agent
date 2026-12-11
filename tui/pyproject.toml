@@ -1,0 +1,58 @@
+[project]
+name = "agent-tui"
+version = "0.1.0"
+description = "Textual terminal client for the agent API."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "httpx>=0.28.1,<1",
+    "textual>=8.2.8,<9",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "agent_tui"
+module-root = "src"
+
+[project.scripts]
+agent-tui = "agent_tui.tui:main"
+
+[dependency-groups]
+dev = [
+    "basedpyright>=1.40.2,<2",
+    "pytest>=9.2,<10",
+    "pytest-asyncio>=1.5,<2",
+    "ruff>=0.17.6,<1",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.format]
+line-ending = "lf"
+
+[tool.ruff.lint]
+select = [
+    "E", "F", "I", "UP", "B", "ASYNC", "C4", "DTZ", "G", "PIE",
+    "PT", "RET", "RSE", "SIM", "TC", "TID", "RUF",
+]
+ignore = [
+    "E501",
+    "ASYNC221",
+    "TC006",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.basedpyright]
+pythonVersion = "3.13"
+typeCheckingMode = "strict"
+include = ["src", "tests"]
+reportUnknownMemberType = false

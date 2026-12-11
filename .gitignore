@@ -1,0 +1,43 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.basedpyright/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+
+# Secrets and local config (the *.example files are tracked)
+.env
+.env.*
+!.env.example
+agent/models.json
+id_ed25519*
+*.pem
+*.key
+
+# Models: only the README is tracked
+/llama/*
+!/llama/README.md
+
+# Agent workspace: projects and agent state are local; keep the folder itself
+/workspace/*
+!/workspace/.gitkeep
+!/workspace/Mindmap/
+/workspace/Mindmap/.agent/
+/agent-local-state/
+
+# Logs and editor/OS clutter
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
