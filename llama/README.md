@@ -66,8 +66,23 @@ Docker on macOS can't use the Apple GPU, so run llama.cpp outside Docker with Me
    LOCAL_MODEL_BASE_URL=http://host.docker.internal:8080/v1
    ```
 
+   If you give `llama-server` a different `--alias`, also set the same name in the root `.env`:
+
+   ```sh
+   LLAMA_MODEL_NAME=Qwen4-35B-A3B
+   ```
+
+4. Start the agent with `docker compose up`, without `--profile local`. That profile starts the CUDA llama.cpp
+   container, which doesn't run on a Mac.
+
 On a Mac, the files can stay in this folder, because llama.cpp reads them straight from the disk. You can use
-the same steps on Linux or Windows to run llama.cpp outside Docker, for example with an AMD or Intel GPU.
+the same steps on Windows to run llama.cpp outside Docker, for example with an AMD or Intel GPU.
+
+On Linux, `host.docker.internal` points to the Docker bridge (usually `172.17.0.1`), not to `127.0.0.1`.
+`llama-server` listens only on `127.0.0.1` by default, so add `--host 0.0.0.0` to the command in step 2. This
+also lets other computers on the network connect to port 8080, so block the port in your firewall, or use
+`--host 172.17.0.1` instead. If your firewall blocks connections from Docker containers, allow port 8080 from the
+Docker network.
 
 ## Use a different model
 
