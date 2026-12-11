@@ -19,7 +19,6 @@ node_modules/
 .env
 .env.*
 !.env.example
-agent/models.json
 id_ed25519*
 *.pem
 *.key

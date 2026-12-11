@@ -134,7 +134,7 @@ services:
       AGENT_HOST: 0.0.0.0
       AGENT_PORT: 8000
       AGENT_WORKSPACE: /workspace
-      MODEL_CATALOG_PATH: /app/models.example.json
+      MODEL_CATALOG_PATH: /app/models.json
       LOCAL_MODEL_BASE_URL: ${LOCAL_MODEL_BASE_URL:-http://llama:8080/v1}
       LLAMA_MODEL_NAME: ${LLAMA_MODEL_NAME:-Qwen4-35B-A3B}
       LLAMA_CONTEXT_LENGTH: ${LLAMA_CONTEXT_LENGTH:-131072}

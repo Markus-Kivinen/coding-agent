@@ -12,7 +12,7 @@ def required_agent_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) 
         "AGENT_API_KEY": "test-key-0123456789abcdefghijklmnopqrstuvwxyz",
         "AGENT_WORKSPACE": str(tmp_path / "workspace"),
         "MODEL_ROUTING_MODE": "local",
-        "MODEL_CATALOG_PATH": str(project_root / "models.example.json"),
+        "MODEL_CATALOG_PATH": str(project_root / "models.json"),
         "LOCAL_MODEL_BASE_URL": "http://127.0.0.1:8080/v1",
         "LLAMA_MODEL_NAME": "Qwen3.6-35B-A3B",
         "LLAMA_CONTEXT_LENGTH": "65536",

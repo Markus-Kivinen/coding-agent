@@ -22,7 +22,7 @@ RUN npx -y playwright@1.65.1 install-deps chromium \
     && rm -rf /var/lib/apt/lists/* /root/.npm
 
 COPY pyproject.toml uv.lock README.md ./
-COPY models.example.json ./
+COPY models.json ./
 COPY src ./src
 
 RUN uv sync --frozen --no-dev --no-editable \

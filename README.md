@@ -61,9 +61,9 @@ To stop the stack, run `docker compose down`.
 
 - Compose reads its own settings, such as `LLAMA_CONTEXT_LENGTH` and `AGENT_BIND_ADDRESS`, from an optional
   `.env` file in the root folder.
-- The model profiles are in `agent/models.example.json`, and the agent reads this file in Docker. Without
-  Docker, it reads `agent/models.json`, which you make as a copy. In the TUI **Settings**, you assign a
-  profile to each tier: `local`, `basic`, `medium`, and `advanced`.
+- The model profiles are in `agent/models.json`. In Docker, the file is copied into the image, so rebuild
+  the image after you change it. In the TUI **Settings**, you assign a profile to each tier: `local`,
+  `basic`, `medium`, and `advanced`.
 - The agent works on the projects in `workspace/`.
 
 Compose publishes the agent and the model server only on `127.0.0.1`. To use the agent from your LAN, set

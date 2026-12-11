@@ -12,11 +12,10 @@ You need Python 3.13 or later and [uv](https://docs.astral.sh/uv/).
 uv sync
 ```
 
-Then make the settings files in this folder:
+Then make the settings file in this folder:
 
 1. Make a copy of `.env.example` with the name `.env`.
-2. Make a copy of `models.example.json` with the name `models.json`.
-3. Make an API key with this command and put it in `AGENT_API_KEY` in `.env`. The TUI needs the same key.
+2. Make an API key with this command and put it in `AGENT_API_KEY` in `.env`. The TUI needs the same key.
 
    ```sh
    uv run python -c "import secrets; print(secrets.token_urlsafe(32))"
@@ -40,7 +39,7 @@ The sample settings listen on `127.0.0.1:8000`. [API.md](API.md) describes the e
 
 The root [`compose.yaml`](../compose.yaml) builds this package as the `agent` image. With the `local` profile
 it also runs the llama.cpp server. The root [README](../README.md) has the start commands. In Docker the agent
-reads its catalog from `models.example.json`, and the projects are in the root `workspace/` folder. The image
+reads the `models.json` that was copied into the image, so rebuild the image after you change it. The projects are in the root `workspace/` folder. The image
 contains Node.js, npm, git, curl and a headless Chromium for Playwright tests.
 
 ## How a task runs

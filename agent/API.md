@@ -168,8 +168,8 @@ name, and symbolic links. It isn't a secret scanner, so check an archive before 
 
 ## Model catalog
 
-The agent reads the model profiles and the tier assignments from the JSON file in `MODEL_CATALOG_PATH`. To
-start, copy `models.example.json` to `models.json`.
+The agent reads the model profiles and the tier assignments from the JSON file in `MODEL_CATALOG_PATH`. The
+repository's catalog is `models.json`.
 
 | Field | Meaning |
 | --- | --- |
